@@ -1,1 +1,46 @@
+name: Build Tribal Chat APK
 
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: unzip -q TribalChat_Android_Starter.zip -d .
+
+      - name: Fix project build configuration
+        run: |
+          cat > TribalChat/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+              id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+              id("com.google.gms.google-services") version "4.4.2" apply false
+          }
+          EOF
+
+      - name: Build APK
+        run: gradle -p TribalChat :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tribal-Chat-APK
+          path: TribalChat/app/build/outputs/apk/debug/app-debug.apk
