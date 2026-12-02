@@ -25,7 +25,9 @@ jobs:
       - name: Extract project
         run: unzip -q TribalChat_Android_Starter.zip -d .
 
-      - name: Fix project build configuration
+      - name: Align Java and Kotlin versions
+        run: |
+          sed -i 's/VERSION_1_8/VERSION_17/g; s/jvmTarget = "1.8"/jvmTarget = "17"/g' TribalChat/app/build.gradle.kts
         run: |
           cat > TribalChat/build.gradle.kts <<'EOF'
           plugins {
